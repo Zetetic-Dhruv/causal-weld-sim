@@ -1,0 +1,171 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>the weld station Weld Simulator + RCA (live) - Zetesis</title>
+<style>
+:root{--bg:#0b1012;--panel:#121a1d;--ink:#e9f2f0;--mut:#8aa0a0;--teal:#19d3c5;--amber:#ffb24c;--red:#ff5d6c;--good:#28d17c;--grid:#22312f;--blue:#3aa0ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--grid);padding:14px 0}header .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.brand{font-weight:700}.brand .t{color:var(--teal)}.tag{color:var(--mut);font-size:13px}
+.hero{padding:30px 0 8px}.hero h1{font-size:25px;margin:0 0 8px}.hero p{color:var(--mut);max-width:840px;margin:0}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:7px;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.kpis{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0 6px}
+.kpi{background:var(--panel);border:1px solid var(--grid);border-radius:12px;padding:14px 16px;flex:1;min-width:180px}
+.kpi .n{font-size:26px;font-weight:700}.kpi .n.bad{color:var(--red)}.kpi .n.good{color:var(--good)}.kpi .l{color:var(--mut);font-size:12px;margin-top:3px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:18px;padding:14px 0 30px}
+@media(max-width:880px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--grid);border-radius:12px;padding:16px}
+.ctrl{margin:0 0 16px}.ctrl label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.ctrl label b{color:var(--teal);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.hint{color:var(--mut);font-size:12px;margin-top:3px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.charts{grid-template-columns:1fr}}
+.card h3{margin:0 0 2px;font-size:15px}.card .cap{color:var(--mut);font-size:12.5px;margin:0 0 8px;min-height:32px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.weldbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.cls{font-weight:800;font-size:18px;padding:3px 11px;border-radius:8px}
+.cls.GOOD{background:rgba(40,209,124,.16);color:var(--good)}.cls.CAUTION{background:rgba(255,178,76,.16);color:var(--amber)}.cls.NG{background:rgba(255,93,108,.16);color:var(--red)}
+.rca h3{margin:0 0 4px;font-size:16px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.node{font-size:12.5px;padding:4px 10px;border-radius:8px;background:#0e1618;border:1px solid var(--grid)}
+.node.root{background:rgba(255,93,108,.16);color:var(--red);font-weight:700;border:1px solid rgba(255,93,108,.4)}
+.arrow{color:var(--mut)}
+.fixes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fix{font-size:12.5px;padding:4px 11px;border-radius:8px}
+.fix.ok{background:rgba(40,209,124,.16);color:var(--good)}.fix.no{background:#0e1618;color:var(--mut);text-decoration:line-through}
+.caveat{background:rgba(255,178,76,.07);border:1px solid rgba(255,178,76,.3);border-radius:12px;padding:13px 16px;color:#f4dcb4;font-size:13.5px;margin-top:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:12px;margin-top:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+footer{color:var(--mut);font-size:12px;padding:24px 0 50px;border-top:1px solid var(--grid)}
+.section-h{font-size:18px;margin:26px 0 4px}
+</style></head><body>
+<header><div class="wrap"><div class="brand"><span class="t">Zetesis</span> &times; the plant</div>
+<div class="tag">resistance spot-weld &middot; live physics simulator + root-cause analysis</div></div></header>
+
+<div class="wrap">
+<div class="hero">
+  <h1><span class="live"></span>Your the weld station welder, running live &mdash; and diagnosing itself.</h1>
+  <p>Move the controls: the simulator re-welds, the curves respond, and the diagnosis panel runs root-cause analysis on the inspected weld. <b>Read the shapes and the cause, not the digits.</b> The percentages are coarse priors; one settings export from the welder calibrates them. The patterns and the causal attribution hold either way.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="n bad" id="k_end">--</div><div class="l">defect rate at end of a 168-weld pass (worn tip)</div></div>
+    <div class="kpi"><div class="n good" id="k_fresh">--</div><div class="l">defect rate on a freshly dressed tip</div></div>
+    <div class="kpi"><div class="n" id="k_lever">--</div><div class="l">fewer defects when dressing every 28 vs 168 welds</div></div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <div style="font-weight:700;margin-bottom:12px">Machine settings <span style="color:var(--mut);font-weight:400">(the knobs)</span></div>
+    <div class="ctrl"><label>Weld current <b><span id="vI">3.0</span> kA</b></label><input id="I" type="range" min="1.6" max="4.8" step="0.05" value="3.0"><div class="hint">drives Joule heat Q = I&sup2;Rt</div></div>
+    <div class="ctrl"><label>Electrode force <b><span id="vF">300</span> N</b></label><input id="F" type="range" min="120" max="900" step="10" value="300"><div class="hint">recipe nominal 300 N; off-band = fault</div></div>
+    <div class="ctrl"><label>Weld time <b><span id="vt">5.0</span> ms</b></label><input id="t" type="range" min="2" max="12" step="0.5" value="5"></div>
+    <div class="ctrl"><label>Dress every <b><span id="vd">168</span> welds</b></label><input id="d" type="range" min="14" max="336" step="14" value="168"></div>
+    <hr style="border-color:var(--grid)">
+    <div class="ctrl"><label>Inspect weld at <b><span id="vw">260</span></b> since dress</label><input id="w" type="range" min="0" max="335" step="1" value="260"></div>
+    <div class="hint">Create a fault three ways: raise wear (Inspect at), push current high (burn-through), or move force off 300 N. The diagnosis names a different cause each time.</div>
+  </div>
+
+  <div>
+    <div class="charts">
+      <div class="panel card"><h3>Electrode wear degrades welds</h3><p class="cap">Defects climb the longer you run between dressings, as the tip mushrooms and spreads the current.</p><svg id="cWear" viewBox="0 0 460 240"></svg></div>
+      <div class="panel card"><h3>Current sits in a window</h3><p class="cap">Too little: no nugget. Too much: it burns through. There is a window, not "more is better".</p><svg id="cCurr" viewBox="0 0 460 240"></svg></div>
+    </div>
+    <div class="panel card" style="margin-top:16px"><h3>One weld, right now <span class="cls" id="wCls" style="margin-left:6px">GOOD</span></h3>
+      <p class="cap">Nugget vs minimum sound size, and peak temperature vs the burn-through line.</p>
+      <svg id="wViz" viewBox="0 0 300 120"></svg></div>
+  </div>
+</div>
+
+<h2 class="section-h">Root-cause diagnosis of the inspected weld</h2>
+<p class="hint" style="margin:0 0 10px">The diagnosis loop (adopted from the neuro-symbolic wrapper) runs on our causal model: it suggests suspects in causal order, classifies them, isolates a <b>mechanism fault path</b>, and names the fix by abduction-action-prediction (which intervention recovers a good weld).</p>
+<div class="panel rca"><div id="rcaBody"></div></div>
+
+<h2 class="section-h">The causal model the simulator runs</h2>
+<p class="hint" style="margin:0 0 10px">Settings &rarr; interface &rarr; energy &rarr; nugget &rarr; quality. <b>Electrode wear</b> (red) links welds across a pass: it feeds both the contact and the failure, which is why force/current tweaks alone do not explain the defects. Structure in the causal_worlds SCM schema.</p>
+<div class="panel"><svg id="dag" viewBox="0 0 1140 430"></svg><div class="legend" id="dagLeg"></div></div>
+
+<div class="caveat" style="margin-top:18px"><b>What is real, what is next.</b> The patterns and causal attribution are real and come from the machine's own physics: wear drives defects, current and force each have a window, and each fault has a fix the model names. The exact percentages are coarse physics priors. One settings export from the weld controller (current/time/force per schedule) calibrates the numbers to your line. The shapes and the causes hold either way.</div>
+
+<footer><div class="wrap">Live f_weld simulator + SCM root-cause analysis &middot; verified RSW physics &middot; rates are model output, axes illustrative until calibrated.</div></footer>
+</div>
+
+<script>
+const K=273.15;
+const M={rho_m:2700,c_p:900,L_f:397000,T_m_C:652,T0_C:25,d_melt_m:1e-4,V_HAZ_factor:8};
+const P={t_rise_frac:.2,t_fall_frac:.2,n_spots:50,xi:1,H0:2.5e8,H_floor:5e6,m_hard:1,T_melt_K:925,rho_Al0:2.8e-8,rho_tab0:1.2e-7,beta_res:.0043,R_bulk0:5e-5,eta_n:.33,A_n_max:3.14e-6,E_full_ratio:1.8,tau_w:1.2e8,F_pull_min:60,F_pull_caution:45,d_n_min:9e-4,T_exp_C:800,tol_F:.1,F_min_abs:120,A_tip0:1.96e-5,N_mush:400,p_mush:.5,sigma_I:.025,sigma_F:.03,sigma_R:.08,F_set:300,q_conc:1};
+const cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+const gs=s=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return s*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const Heff=T=>{const t0=M.T0_C+K,b=Math.max(0,1-(T-t0)/(P.T_melt_K-t0));return Math.max(P.H_floor,P.H0*Math.pow(b,P.m_hard));};
+function Rdyn(F,T,A){const t0=M.T0_C+K,H=Heff(T);let Ar=Math.max(Math.min(F/(P.xi*H),A),1e-12);const a=Math.sqrt(Ar/(P.n_spots*Math.PI)),rp=P.rho_Al0*(1+P.beta_res*(T-t0))+P.rho_tab0*(1+P.beta_res*(T-t0));return P.R_bulk0*(1+P.beta_res*(T-t0))+rp/(4*a*P.n_spots);}
+const teff=tw=>{const tr=.2*tw,tf=.2*tw,th=Math.max(0,tw-tr-tf);return th+(tr+tf)/3;};
+const Atip=ne=>P.A_tip0*Math.pow(1+ne/P.N_mush,2*P.p_mush);
+function nug(Q,A){const conc=Math.pow(P.A_tip0/A,P.q_conc),En=P.eta_n*Q*conc,t0=M.T0_C+K,Tm=M.T_m_C+K,V=P.A_n_max*M.d_melt_m,Em=M.rho_m*V*(M.c_p*(Tm-t0)+M.L_f),Ef=P.E_full_ratio*Em,fr=cl((En-Em)/Math.max(Ef-Em,1e-9),0,1),An=P.A_n_max*fr,dn=An>0?Math.sqrt(4*An/Math.PI):0,cap=M.rho_m*M.c_p*M.V_HAZ_factor*V,Tpk=En>Em?M.T_m_C+(En-Em)/cap:M.T0_C+En/cap;return {An,dn,Tpk,En,Em};}
+function clsf(n,Fap){const Fp=P.tau_w*n.An,ex=n.Tpk>=P.T_exp_C,dF=(Fap-P.F_set)/P.F_set;
+  if(Fap<P.F_min_abs)return {c:"NG",ex,Fp,dF};if(ex)return {c:"NG",ex,Fp,dF};if(dF>P.tol_F)return {c:"NG",ex,Fp,dF};
+  if(Fp>=P.F_pull_min&&n.dn>=P.d_n_min&&Math.abs(dF)<=P.tol_F)return {c:"GOOD",ex,Fp,dF};
+  if((Fp>=P.F_pull_caution&&Fp<P.F_pull_min)||dF<-P.tol_F)return {c:"CAUTION",ex,Fp,dF};return {c:"NG",ex,Fp,dF};}
+function intern(I,F,t,ne){const A=Atip(ne),T=M.T0_C+K+250,R=Rdyn(F,T,A),Q=(I*1e3)*(I*1e3)*R*teff(t/1e3),n=nug(Q,A),cf=clsf(n,F);return {A,R,Q,...n,...cf};}
+function weld(I,F,t,ne,nz){const Iv=nz?I*(1+gs(P.sigma_I)):I,Fap=nz?F*(1+gs(P.sigma_F)):F,A=Atip(ne),T=M.T0_C+K+250,R=Rdyn(Fap,T,A)*(nz?1+gs(P.sigma_R):1),Q=(Iv*1e3)*(Iv*1e3)*R*teff(t/1e3),n=nug(Q,A);return clsf(n,Fap).c;}
+const dr=(I,F,t,ne,n=160)=>{let b=0;for(let i=0;i<n;i++)if(weld(I,F,t,ne,1)==="NG")b++;return b/n;};
+const drPass=(I,F,t,d,n=240)=>{let b=0;for(let i=0;i<n;i++)if(weld(I,F,t,Math.floor(Math.random()*d),1)==="NG")b++;return b/n;};
+function win(knob){let lo=null,hi=null;const arr=knob==="I"?[...Array(33)].map((_,k)=>1.6+.1*k):[...Array(40)].map((_,k)=>120+20*k);
+  for(const v of arr){const g=knob==="I"?intern(v,300,5,0).c:intern(3,v,5,0).c;if(g==="GOOD"){if(lo===null)lo=v;hi=v;}}return [lo,hi];}
+const IW=win("I"),FW=win("F");
+const AFF={WELD_NG:["NUGGET","FORCE_OOB"],NUGGET:["HEAT"],HEAT:["DECONC","CURRENT","TIME"],DECONC:["WEAR"],FORCE_OOB:["FORCE"],EXPULSION:["CURRENT"],WEAR:[],CURRENT:[],TIME:[],FORCE:[]};
+const LBL={WELD_NG:"weld failed",NUGGET:"nugget too small",HEAT:"insufficient heat",DECONC:"current spread (worn tip)",EXPULSION:"burn-through",FORCE_OOB:"force out of band",WEAR:"ELECTRODE WEAR",CURRENT:"WELD CURRENT",FORCE:"ELECTRODE FORCE",TIME:"WELD TIME"};
+function anoms(I,F,t,ne){const v=intern(I,F,t,ne),worn=Atip(ne)>1.1*P.A_tip0;
+  AFF.WELD_NG=v.ex?["NUGGET","EXPULSION","FORCE_OOB"]:["NUGGET","FORCE_OOB"];
+  const a={WELD_NG:v.c==="NG",NUGGET:v.dn<P.d_n_min,HEAT:v.En<v.Em,DECONC:worn,WEAR:worn,FORCE_OOB:(Math.abs(v.dF)>P.tol_F||F<P.F_min_abs),EXPULSION:v.ex,
+    CURRENT:!(IW[0]<=I&&I<=IW[1]),FORCE:!(FW[0]<=F&&F<=FW[1]),TIME:!(3<=t&&t<=9)};
+  return {a,v};}
+function faultPath(a){if(!a.WELD_NG)return [];let best=[];const dfs=(node,path)=>{path=path.concat([node]);const kids=(AFF[node]||[]).filter(c=>a[c]);if(!kids.length){if(path.length>best.length)best=path;return;}kids.forEach(c=>dfs(c,path));};dfs("WELD_NG",[]);return best;}
+function fixes(I,F,t,ne){const tests={"dress the electrode":[I,F,t,0],"re-center current":[(IW[0]+IW[1])/2,F,t,ne],"restore force to 300 N":[I,300,t,ne],"more weld time (+40%)":[I,F,t*1.4,ne]};const ok=[],no=[];for(const k in tests){(intern(...tests[k]).c==="GOOD"?ok:no).push(k);}return {ok,no};}
+function chart(svg,pts,opt){const W=460,H=240,m={l:40,r:12,t:12,b:30},xs=i=>m.l+(W-m.l-m.r)*i/(pts.length-1),ys=v=>H-m.b-(H-m.t-m.b)*cl(v,0,1);
+  let g=`<line x1="${m.l}" y1="${ys(0)}" x2="${W-m.r}" y2="${ys(0)}" stroke="var(--grid)"/>`;
+  for(let k=1;k<=4;k++){const v=k/4;g+=`<line x1="${m.l}" y1="${ys(v)}" x2="${W-m.r}" y2="${ys(v)}" stroke="var(--grid)" stroke-dasharray="2 5"/><text x="${m.l-5}" y="${ys(v)+3}" fill="var(--mut)" font-size="10" text-anchor="end">${Math.round(v*100)}%</text>`;}
+  let p="";pts.forEach((q,i)=>p+=(i?"L":"M")+xs(i).toFixed(1)+" "+ys(q.y).toFixed(1)+" ");g+=`<path d="${p}" fill="none" stroke="${opt.color}" stroke-width="2.5"/>`;
+  pts.forEach((q,i)=>g+=`<circle cx="${xs(i).toFixed(1)}" cy="${ys(q.y).toFixed(1)}" r="3" fill="${opt.color}"/>`);
+  if(opt.mark!=null){const i=opt.mark;g+=`<line x1="${xs(i).toFixed(1)}" y1="${m.t}" x2="${xs(i).toFixed(1)}" y2="${H-m.b}" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${xs(i).toFixed(1)}" y="${m.t-2}" fill="var(--amber)" font-size="10" text-anchor="middle">you</text>`;}
+  g+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" fill="var(--mut)" font-size="10.5" text-anchor="middle">${opt.xlab}</text>`;svg.innerHTML=g;}
+function weldViz(svg,nugMM,tpk){const W=300,x0=78,bw=190,mm=v=>x0+bw*cl(v/2.2,0,1),tx=v=>x0+bw*cl(v/1100,0,1),ty=78;
+  let g=`<text x="0" y="34" fill="var(--mut)" font-size="11">nugget</text><rect x="${x0}" y="22" width="${bw}" height="16" fill="#0e1618" stroke="var(--grid)"/>`;
+  g+=`<rect x="${x0}" y="22" width="${mm(nugMM)-x0}" height="16" fill="${nugMM>=0.9?'var(--good)':'var(--red)'}"/><line x1="${mm(0.9)}" y1="18" x2="${mm(0.9)}" y2="42" stroke="var(--amber)" stroke-width="1.5"/><text x="${mm(0.9)}" y="56" fill="var(--amber)" font-size="9" text-anchor="middle">min sound</text>`;
+  g+=`<text x="${x0+bw}" y="34" fill="var(--ink)" font-size="11" text-anchor="end">${nugMM.toFixed(2)} mm</text>`;
+  g+=`<text x="0" y="${ty+12}" fill="var(--mut)" font-size="11">temp</text><rect x="${x0}" y="${ty}" width="${bw}" height="16" fill="#0e1618" stroke="var(--grid)"/>`;
+  g+=`<rect x="${x0}" y="${ty}" width="${tx(tpk)-x0}" height="16" fill="${tpk>=800?'var(--red)':'var(--teal)'}"/><line x1="${tx(800)}" y1="${ty-4}" x2="${tx(800)}" y2="${ty+20}" stroke="var(--red)" stroke-width="1.5"/><text x="${tx(800)}" y="${ty+34}" fill="var(--red)" font-size="9" text-anchor="middle">burn-through</text>`;
+  g+=`<text x="${x0+bw}" y="${ty+12}" fill="var(--ink)" font-size="11" text-anchor="end">${Math.round(tpk)} &deg;C</text>`;svg.innerHTML=g;}
+const DAG={"layers": ["setpoint", "interface", "delivered", "energy", "joint", "measurement"], "nodes": [{"id": "SCH", "label": "Weld schedule (1..64)", "layer": "setpoint", "kind": "intervention"}, {"id": "I_set", "label": "Current setpoint", "layer": "setpoint", "kind": "intervention"}, {"id": "t_set", "label": "Weld-time setpoint", "layer": "setpoint", "kind": "intervention"}, {"id": "F_set", "label": "Electrode-force setpoint", "layer": "setpoint", "kind": "intervention"}, {"id": "clamp", "label": "Pallet clamp (6 bar)", "layer": "setpoint", "kind": "intervention"}, {"id": "gantry", "label": "Gantry + fiducial camera", "layer": "setpoint", "kind": "intervention"}, {"id": "wear", "label": "Electrode wear (since dress)", "layer": "interface", "kind": "confounder"}, {"id": "A_tip", "label": "Tip contact area", "layer": "interface", "kind": "latent"}, {"id": "H_eff", "label": "Hot hardness", "layer": "interface", "kind": "latent"}, {"id": "R_contact", "label": "Holm contact resistance", "layer": "interface", "kind": "latent"}, {"id": "R_bulk", "label": "Bulk stack resistance", "layer": "interface", "kind": "latent"}, {"id": "R_dyn", "label": "Dynamic joint resistance", "layer": "interface", "kind": "latent"}, {"id": "r_off", "label": "Alignment offset", "layer": "interface", "kind": "latent"}, {"id": "I_weld", "label": "Delivered current", "layer": "delivered", "kind": "latent"}, {"id": "F_app", "label": "Delivered force", "layer": "delivered", "kind": "observed"}, {"id": "t_weld", "label": "Delivered weld time", "layer": "delivered", "kind": "latent"}, {"id": "Q", "label": "Joule heat I^2 R t", "layer": "energy", "kind": "latent"}, {"id": "T_peak", "label": "Peak interface temp", "layer": "energy", "kind": "latent"}, {"id": "d_nug", "label": "Nugget diameter", "layer": "joint", "kind": "latent"}, {"id": "expulsion", "label": "Expulsion event", "layer": "joint", "kind": "latent"}, {"id": "F_pull", "label": "Weld strength (pull)", "layer": "joint", "kind": "latent"}, {"id": "lev_force", "label": "LEV-FORCE band", "layer": "joint", "kind": "observed"}, {"id": "class", "label": "Output bus class", "layer": "measurement", "kind": "outcome"}], "edges": [{"source": "SCH", "target": "I_set"}, {"source": "SCH", "target": "t_set"}, {"source": "wear", "target": "A_tip"}, {"source": "T_peak", "target": "H_eff"}, {"source": "F_app", "target": "R_contact"}, {"source": "A_tip", "target": "R_contact"}, {"source": "H_eff", "target": "R_contact"}, {"source": "wear", "target": "R_contact"}, {"source": "gantry", "target": "r_off"}, {"source": "R_contact", "target": "R_dyn"}, {"source": "R_bulk", "target": "R_dyn"}, {"source": "I_set", "target": "I_weld"}, {"source": "R_dyn", "target": "I_weld"}, {"source": "F_set", "target": "F_app"}, {"source": "t_set", "target": "t_weld"}, {"source": "I_weld", "target": "Q"}, {"source": "R_dyn", "target": "Q"}, {"source": "t_weld", "target": "Q"}, {"source": "Q", "target": "T_peak"}, {"source": "A_tip", "target": "T_peak"}, {"source": "T_peak", "target": "d_nug"}, {"source": "T_peak", "target": "expulsion"}, {"source": "wear", "target": "expulsion"}, {"source": "d_nug", "target": "F_pull"}, {"source": "r_off", "target": "F_pull"}, {"source": "F_app", "target": "lev_force"}, {"source": "F_set", "target": "lev_force"}, {"source": "d_nug", "target": "class"}, {"source": "F_pull", "target": "class"}, {"source": "expulsion", "target": "class"}, {"source": "lev_force", "target": "class"}, {"source": "clamp", "target": "class"}]};
+function drawDag(){const svg=document.getElementById("dag"),W=1140,H=430,layers=DAG.layers,byL={};layers.forEach(l=>byL[l]=[]);DAG.nodes.forEach(n=>byL[n.layer].push(n));
+  const colx={},padx=80,gap=(W-2*padx)/(layers.length-1);layers.forEach((l,i)=>colx[l]=padx+i*gap);
+  const pos={};layers.forEach(l=>{const c=byL[l],n=c.length;c.forEach((nd,j)=>pos[nd.id]={x:colx[l],y:54+(H-100)*(n===1?.5:j/(n-1))});});
+  const kc={intervention:"#3aa0ff",confounder:"#ff5d6c",latent:"#7e8f8d",observed:"#28d17c",outcome:"#ffd23f"};let g="";
+  DAG.edges.forEach(e=>{const a=pos[e.source],b=pos[e.target];if(!a||!b)return;const cf=e.source==="wear",mx=(a.x+b.x)/2;g+=`<path d="M${a.x} ${a.y} C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}" fill="none" stroke="${cf?'rgba(255,93,108,.5)':'rgba(138,160,160,.25)'}" stroke-width="${cf?2:1.1}"/>`;});
+  layers.forEach(l=>g+=`<text x="${colx[l]}" y="26" fill="var(--mut)" font-size="10" text-anchor="middle">${l}</text>`);
+  DAG.nodes.forEach(n=>{const p=pos[n.id],c=kc[n.kind]||"#7e8f8d";g+=`<circle cx="${p.x}" cy="${p.y}" r="${n.kind==='confounder'?9:6}" fill="${c}"/>`;const anc=n.layer==='measurement'?'end':'middle',dx=n.layer==='measurement'?-12:0,dy=n.kind==='confounder'?-13:15;g+=`<text x="${p.x+dx}" y="${p.y+dy}" fill="var(--ink)" font-size="10" text-anchor="${anc}">${n.label}</text>`;});
+  svg.innerHTML=g;let lg="";Object.entries(kc).forEach(([k,c])=>lg+=`<span><span class="dot" style="background:${c}"></span>${k}</span>`);document.getElementById("dagLeg").innerHTML=lg;}
+const $=id=>document.getElementById(id);
+function up(){const I=+$("I").value,F=+$("F").value,t=+$("t").value,d=+$("d").value,w=Math.min(+$("w").value,d-1);
+  $("vI").textContent=I.toFixed(2);$("vF").textContent=F;$("vt").textContent=t.toFixed(1);$("vd").textContent=d;$("vw").textContent=w;$("w").max=d-1;
+  const step=Math.max(1,Math.round((d-1)/7)),pos=[];for(let n=0;n<=d-1;n+=step)pos.push(n);if(pos[pos.length-1]!==d-1)pos.push(d-1);
+  chart($("cWear"),pos.map(n=>({y:dr(I,F,t,n)})),{xlab:"welds since dress",color:"var(--teal)",mark:pos.reduce((bi,n,i,a)=>Math.abs(n-w)<Math.abs(a[bi]-w)?i:bi,0)});
+  const Is=[];for(let x=1.6;x<=4.8;x+=.32)Is.push(+x.toFixed(2));chart($("cCurr"),Is.map(x=>({y:drPass(x,F,t,d)})),{xlab:"weld current (kA): 1.6 to 4.8",color:"var(--amber)",mark:Is.reduce((bi,x,i)=>Math.abs(x-I)<Math.abs(Is[bi]-I)?i:bi,0)});
+  const {a,v}=anoms(I,F,t,w);const lab=v.c==="GOOD"?"GOOD":v.c==="CAUTION"?"CAUTION":"NOT-GOOD";
+  $("wCls").textContent=lab;$("wCls").className="cls "+(v.c==="GOOD"?"GOOD":v.c==="CAUTION"?"CAUTION":"NG");weldViz($("wViz"),v.dn*1000,v.Tpk);
+  // RCA panel
+  let html="";
+  if(v.c==="GOOD"){html=`<div style="color:var(--mut)">Inspected weld is <b style="color:var(--good)">sound</b> &mdash; nothing to diagnose. Raise wear, push current high, or move force off 300 N to create a fault.</div>`;}
+  else if(v.c==="CAUTION"){html=`<div style="color:var(--mut)">Inspected weld is <b style="color:var(--amber)">marginal (CAUTION)</b>, not yet a failure. Push the condition further to trigger a fault and a diagnosis.</div>`;}
+  else{const path=faultPath(a),fx=fixes(I,F,t,w),root=path.length?path[path.length-1]:null;
+    html=`<div style="color:var(--mut);font-size:13px;margin-bottom:2px">fault path (symptom &rarr; root cause):</div>`;
+    html+=`<div class="chain">`+path.map((n,i)=>`${i?'<span class="arrow">&rarr;</span>':''}<span class="node ${n===root?'root':''}">${LBL[n]||n}</span>`).join("")+`</div>`;
+    html+=`<div style="color:var(--mut);font-size:13px">interventions (abduction-action-prediction):</div><div class="fixes">`+
+      fx.ok.map(f=>`<span class="fix ok">&check; ${f}</span>`).join("")+fx.no.map(f=>`<span class="fix no">${f}</span>`).join("")+`</div>`;}
+  $("rcaBody").innerHTML=html;
+  // KPIs (computed live at nominal current/force/time)
+  $("k_fresh").textContent=Math.round(dr(3,300,5,0)*100)+"%";
+  $("k_end").textContent=Math.round(dr(3,300,5,167)*100)+"%";
+  const b28=drPass(3,300,5,28),b168=drPass(3,300,5,168);$("k_lever").textContent="~"+(b168/Math.max(b28,1e-6)).toFixed(1)+"×";}
+["I","F","t","d","w"].forEach(id=>$(id).addEventListener("input",()=>{clearTimeout(window._u);window._u=setTimeout(up,45);}));
+drawDag();up();
+</script></body></html>

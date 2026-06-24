@@ -1,0 +1,279 @@
+{
+  "meta": {
+    "name": "the spot welder f_weld coarse forward simulator",
+    "station": "the weld station resistance spot welding (an EV battery-module line)",
+    "source": "verified physics: out/fweld_physics_verified.json (adversarially checked)",
+    "status": "COARSE \u2014 parameters are physics priors (order-of-magnitude); absolute pass/fail NOT calibrated to a real the weld controller schedule export. Behaviour calibrated to plausible RSW qualitative response.",
+    "units": "SI throughout (A, s, ohm, N, m, J, K unless noted)"
+  },
+  "topology": {
+    "cells": 168,
+    "terminals_per_cell": 2,
+    "welds_per_module": 336,
+    "dress_interval_welds": 168
+  },
+  "material_governing_member": {
+    "name": "Al busbar (lowest-melt member sets the nugget)",
+    "rho_m": 2700.0,
+    "c_p": 900.0,
+    "L_f": 397000.0,
+    "T_m_C": 652.0,
+    "T0_C": 25.0,
+    "d_melt_m": 0.0001,
+    "V_HAZ_factor": 8.0
+  },
+  "params": {
+    "I_pk": {
+      "nominal": 3000.0,
+      "low": 1500.0,
+      "high": 5000.0,
+      "unit": "A",
+      "note": "peak weld current (DC inverter), decoded from weld-controller schedule"
+    },
+    "t_w": {
+      "nominal": 0.005,
+      "low": 0.002,
+      "high": 0.015,
+      "unit": "s",
+      "note": "total weld time"
+    },
+    "t_rise_frac": {
+      "nominal": 0.2,
+      "low": 0.1,
+      "high": 0.3,
+      "unit": "-",
+      "note": "rise fraction of pulse (trapezoid)"
+    },
+    "t_fall_frac": {
+      "nominal": 0.2,
+      "low": 0.1,
+      "high": 0.3,
+      "unit": "-",
+      "note": "fall fraction of pulse"
+    },
+    "F_set": {
+      "nominal": 300.0,
+      "low": 100.0,
+      "high": 1000.0,
+      "unit": "N",
+      "note": "electrode force setpoint (force-follow head force-follow)"
+    },
+    "K_loop": {
+      "nominal": 100.0,
+      "low": 20.0,
+      "high": 500.0,
+      "unit": "-",
+      "note": "force-loop gain; |e_ss| <= F_set/(1+K_loop)"
+    },
+    "n_spots": {
+      "nominal": 50.0,
+      "low": 10.0,
+      "high": 200.0,
+      "unit": "-",
+      "note": "Holm conducting a-spots per interface"
+    },
+    "xi": {
+      "nominal": 1.0,
+      "low": 0.6,
+      "high": 3.0,
+      "unit": "-",
+      "note": "constraint/plasticity factor"
+    },
+    "H0": {
+      "nominal": 250000000.0,
+      "low": 150000000.0,
+      "high": 400000000.0,
+      "unit": "Pa",
+      "note": "effective hardness of soft mating member (room T)"
+    },
+    "H_floor": {
+      "nominal": 5000000.0,
+      "low": 1000000.0,
+      "high": 20000000.0,
+      "unit": "Pa",
+      "note": "hardness floor near melt (NaN-safe)"
+    },
+    "m_hard": {
+      "nominal": 1.0,
+      "low": 0.5,
+      "high": 2.0,
+      "unit": "-",
+      "note": "hardness-softening exponent"
+    },
+    "T_melt_K": {
+      "nominal": 925.0,
+      "low": 880.0,
+      "high": 933.0,
+      "unit": "K",
+      "note": "soft-metal solidus reference"
+    },
+    "rho_Al0": {
+      "nominal": 2.8e-08,
+      "low": 2.6e-08,
+      "high": 3.2e-08,
+      "unit": "ohm*m",
+      "note": "Al terminal/busbar resistivity"
+    },
+    "rho_tab0": {
+      "nominal": 1.2e-07,
+      "low": 7e-08,
+      "high": 7e-07,
+      "unit": "ohm*m",
+      "note": "Ni/steel tab resistivity"
+    },
+    "beta_res": {
+      "nominal": 0.0043,
+      "low": 0.0038,
+      "high": 0.0045,
+      "unit": "1/K",
+      "note": "temp coeff of resistivity"
+    },
+    "R_bulk0": {
+      "nominal": 5e-05,
+      "low": 1e-05,
+      "high": 8e-05,
+      "unit": "ohm",
+      "note": "bulk stack series resistance (room T)"
+    },
+    "eta_n": {
+      "nominal": 0.33,
+      "low": 0.1,
+      "high": 0.35,
+      "unit": "-",
+      "note": "heat-partition fraction into nugget"
+    },
+    "A_n_max": {
+      "nominal": 3.14e-06,
+      "low": 1.5e-06,
+      "high": 4.5e-06,
+      "unit": "m^2",
+      "note": "max nugget area (~\u00d82mm), below \u00d85mm tip face"
+    },
+    "E_full_ratio": {
+      "nominal": 1.8,
+      "low": 1.3,
+      "high": 2.5,
+      "unit": "-",
+      "note": "E_full = ratio * E_melt (energy for full nugget)"
+    },
+    "tau_w": {
+      "nominal": 120000000.0,
+      "low": 60000000.0,
+      "high": 200000000.0,
+      "unit": "Pa",
+      "note": "weld-nugget effective shear strength"
+    },
+    "F_pull_min": {
+      "nominal": 60.0,
+      "low": 40.0,
+      "high": 120.0,
+      "unit": "N",
+      "note": "min pull force for GOOD"
+    },
+    "F_pull_caution": {
+      "nominal": 45.0,
+      "low": 25.0,
+      "high": 90.0,
+      "unit": "N",
+      "note": "CAUTION pull-force floor"
+    },
+    "d_n_min": {
+      "nominal": 0.0009,
+      "low": 0.0008,
+      "high": 0.0016,
+      "unit": "m",
+      "note": "min sound nugget diameter"
+    },
+    "T_exp_C": {
+      "nominal": 800.0,
+      "low": 700.0,
+      "high": 950.0,
+      "unit": "C",
+      "note": "expulsion peak-temp threshold (above T_m superheat)"
+    },
+    "tol_F": {
+      "nominal": 0.1,
+      "low": 0.05,
+      "high": 0.2,
+      "unit": "-",
+      "note": "force-band tolerance (LEV-FORCE 12 window)"
+    },
+    "F_min_abs": {
+      "nominal": 120.0,
+      "low": 80.0,
+      "high": 200.0,
+      "unit": "N",
+      "note": "absolute min force for a weld"
+    },
+    "r_caution": {
+      "nominal": 0.0004,
+      "low": 0.0002,
+      "high": 0.0008,
+      "unit": "m",
+      "note": "CAUTION alignment-offset threshold"
+    },
+    "r_max": {
+      "nominal": 0.0009,
+      "low": 0.0006,
+      "high": 0.0014,
+      "unit": "m",
+      "note": "alignment offset that zeroes effective fused area"
+    },
+    "A_tip0": {
+      "nominal": 1.96e-05,
+      "low": 1.26e-05,
+      "high": 2.83e-05,
+      "unit": "m^2",
+      "note": "as-dressed electrode tip contact area (\u00d85mm face)"
+    },
+    "N_mush": {
+      "nominal": 400.0,
+      "low": 200.0,
+      "high": 5000.0,
+      "unit": "-",
+      "note": "mushrooming characteristic weld count"
+    },
+    "p_mush": {
+      "nominal": 0.5,
+      "low": 0.3,
+      "high": 1.0,
+      "unit": "-",
+      "note": "mushrooming exponent: A_tip = A0(1+n/N)^(2p)"
+    },
+    "sigma_I": {
+      "nominal": 0.025,
+      "low": 0.0,
+      "high": 0.1,
+      "unit": "-",
+      "note": "rel. current jitter (U_I)"
+    },
+    "sigma_F": {
+      "nominal": 0.03,
+      "low": 0.0,
+      "high": 0.12,
+      "unit": "-",
+      "note": "rel. force tracking noise (U_F)"
+    },
+    "sigma_R": {
+      "nominal": 0.08,
+      "low": 0.0,
+      "high": 0.3,
+      "unit": "-",
+      "note": "rel. contact-resistance noise (U_R_contact)"
+    },
+    "sigma_align": {
+      "nominal": 0.00018,
+      "low": 0.0,
+      "high": 0.0005,
+      "unit": "m",
+      "note": "fiducial placement scatter (U_R_bulk/align)"
+    },
+    "q_conc": {
+      "nominal": 1.0,
+      "low": 0.5,
+      "high": 1.5,
+      "unit": "-",
+      "note": "current-concentration exponent: nugget heat ~ (A_tip0/A_tip)^q (wear de-concentrates current)"
+    }
+  }
+}
