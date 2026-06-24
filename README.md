@@ -1,6 +1,6 @@
-# the plant the weld station weld simulator + root-cause analysis
+# the line the weld station weld simulator + root-cause analysis
 
-A coarse, physics-based forward simulator of the **a resistance-spot-weld station** of an the plant
+A coarse, physics-based forward simulator of the **a resistance-spot-weld station** of an the line
 battery battery line, with a live **root-cause analysis** loop. Built as a research arc: from a flat fault graph
 to a genuine mechanistic causal model that runs and diagnoses itself.
 

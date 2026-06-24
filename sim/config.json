@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "the spot welder f_weld coarse forward simulator",
-    "station": "the weld station resistance spot welding (an EV battery-module line)",
+    "station": "resistance spot welding (an EV battery-module line)",
     "source": "verified physics: out/fweld_physics_verified.json (adversarially checked)",
     "status": "COARSE \u2014 parameters are physics priors (order-of-magnitude); absolute pass/fail NOT calibrated to a real the weld controller schedule export. Behaviour calibrated to plausible RSW qualitative response.",
     "units": "SI throughout (A, s, ohm, N, m, J, K unless noted)"
